@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PersonaStage — Roleplay Conversation Partner</title>
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button id="btn-toggle-sidebar" class="icon-btn mobile-only" aria-label="Toggle scenarios sidebar" title="Scenarios & Sessions">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">🎭</span>
+          <div>
+            <h1 class="brand-title">PersonaStage</h1>
+            <p class="brand-subtitle">Roleplay Conversation Partner</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div id="active-mode-pill" class="mode-pill" title="Current AI Engine Mode">
+          <span class="status-dot"></span>
+          <span id="active-mode-label">Built-in Partner</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-phrasebook" class="btn btn-ghost btn-sm" title="Saved Phrases & Vocabulary">
+          <span>📖 Phrasebook</span>
+          <span id="phrasebook-count" class="badge">0</span>
+        </button>
+        <button id="btn-debrief" class="btn btn-ghost btn-sm" title="View Session Debrief & Analytics">
+          <span>📊 Debrief</span>
+        </button>
+        <button id="btn-settings" class="btn btn-ghost btn-sm" title="AI Engine, Voice & Appearance Settings">
+          <span>⚙️ Settings</span>
+        </button>
+        <button id="btn-theme" class="icon-btn" aria-label="Toggle dark mode" title="Toggle Light/Dark Theme">
+          <span id="theme-icon">🌙</span>
+        </button>
+        <button id="btn-toggle-coach" class="icon-btn tablet-only" aria-label="Toggle coach panel" title="Coach & Objectives">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Studio -->
+    <div class="studio-grid">
+      <!-- Left Sidebar: Scenarios & Saved Sessions -->
+      <aside id="sidebar-panel" class="panel sidebar-panel" aria-label="Scenarios and sessions">
+        <div class="panel-header">
+          <div class="tab-strip" role="tablist">
+            <button class="tab-btn active" data-sidebar-tab="scenarios" role="tab" aria-selected="true">Scenarios</button>
+            <button class="tab-btn" data-sidebar-tab="sessions" role="tab" aria-selected="false">History</button>
+          </div>
+          <button id="btn-new-scenario" class="btn btn-primary btn-xs" title="Create custom roleplay scenario">+ Custom</button>
+        </div>
+
+        <div id="sidebar-scenarios-view" class="sidebar-body">
+          <div class="search-box">
+            <input id="scenario-search" type="search" placeholder="Search scenarios, roles, languages..." aria-label="Search scenarios" />
+          </div>
+          <div id="category-filters" class="chip-row" role="group" aria-label="Filter by category">
+            <button class="chip active" data-category="all">All</button>
+            <button class="chip" data-category="language">Language</button>
+            <button class="chip" data-category="career">Career</button>
+            <button class="chip" data-category="everyday">Everyday</button>
+            <button class="chip" data-category="creative">Creative</button>
+          </div>
+          <div id="scenario-list" class="card-list"></div>
+        </div>
+
+        <div id="sidebar-sessions-view" class="sidebar-body hidden">
+          <div class="sessions-toolbar">
+            <span class="muted-text" id="sessions-summary">0 saved sessions</span>
+            <button id="btn-clear-sessions" class="btn btn-ghost btn-xs text-danger">Clear All</button>
+          </div>
+          <div id="session-list" class="card-list"></div>
+        </div>
+      </aside>
+
+      <!-- Center Stage: Active Roleplay Chat -->
+      <main class="panel stage-panel" aria-label="Active roleplay stage">
+        <!-- Persona & Scene Banner -->
+        <div class="stage-header">
+          <div class="persona-meta">
+            <div id="stage-avatar" class="avatar avatar-lg" aria-hidden="true">☕</div>
+            <div class="persona-details">
+              <div class="persona-title-row">
+                <h2 id="stage-character-name">Select a Scenario</h2>
+                <span id="stage-difficulty-badge" class="pill pill-neutral">Intermediate</span>
+                <span id="stage-language-badge" class="pill pill-accent">English</span>
+              </div>
+              <p id="stage-character-role" class="muted-text">Choose a character from the left or build your own.</p>
+            </div>
+          </div>
+          <div class="stage-actions">
+            <button id="btn-scene-brief" class="btn btn-ghost btn-xs" title="View full scene brief & character backstory">📜 Scene Brief</button>
+            <button id="btn-export-chat" class="btn btn-ghost btn-xs" title="Export transcript">⬇️ Export</button>
+            <button id="btn-restart-session" class="btn btn-ghost btn-xs" title="Start a fresh run of this scenario">🔄 Restart</button>
+          </div>
+        </div>
+
+        <!-- Scene Brief Collapsible Drawer -->
+        <div id="scene-brief-drawer" class="scene-brief hidden">
+          <div class="brief-grid">
+            <div>
+              <strong>Setting</strong>
+              <p id="brief-setting"></p>
+            </div>
+            <div>
+              <strong>Your Role</strong>
+              <p id="brief-user-role"></p>
+            </div>
+            <div>
+              <strong>Partner Style</strong>
+              <p id="brief-persona-style"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Transcript -->
+        <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-label="Conversation transcript">
+          <!-- Messages rendered dynamically -->
+        </div>
+
+        <!-- Reply Hints Strip -->
+        <div id="hints-bar" class="hints-bar hidden" aria-label="Suggested replies">
+          <div class="hints-header">
+            <span>💡 Suggested Responses</span>
+            <button id="btn-close-hints" class="icon-btn-sm" aria-label="Close hints">✕</button>
+          </div>
+          <div id="hints-list" class="hints-list"></div>
+        </div>
+
+        <!-- Composer -->
+        <form id="chat-form" class="composer" autocomplete="off">
+          <div class="composer-toolbar">
+            <div class="composer-tools-left">
+              <button type="button" id="btn-get-hint" class="btn btn-ghost btn-xs" title="Get contextual reply suggestions (Ctrl+/)">💡 Suggest Reply</button>
+              <button type="button" id="btn-insert-action" class="btn btn-ghost btn-xs" title="Insert roleplay action (*action*)">🎬 *Action*</button>
+              <label class="toggle-inline" title="Automatically read partner replies aloud">
+                <input type="checkbox" id="toggle-autospeak" />
+                <span>🔊 Auto-speak</span>
+              </label>
+            </div>
+            <div class="composer-tools-right">
+              <span id="turn-counter" class="muted-text">Turn 0</span>
+            </div>
+          </div>
+          <div class="composer-input-row">
+            <button type="button" id="btn-mic" class="icon-btn mic-btn" title="Voice input (Speech-to-Text)" aria-label="Toggle voice input">
+              🎤
+            </button>
+            <textarea
+              id="chat-input"
+              rows="2"
+              placeholder="Speak in character... Use *asterisks* for actions or stage directions (Enter to send, Shift+Enter for new line)"
+              aria-label="Your message"
+            ></textarea>
+            <button type="submit" id="btn-send" class="btn btn-primary send-btn">Send</button>
+          </div>
+        </form>
+      </main>
+
+      <!-- Right Inspector: Goals & Live Coach -->
+      <aside id="coach-panel" class="panel coach-panel" aria-label="Objectives and conversation coach">
+        <div class="panel-header">
+          <div class="tab-strip" role="tablist">
+            <button class="tab-btn active" data-coach-tab="coach" role="tab" aria-selected="true">Live Coach</button>
+            <button class="tab-btn" data-coach-tab="goals" role="tab" aria-selected="false">Objectives</button>
+          </div>
+          <span id="coach-readiness-score" class="score-pill" title="Session Communication Score">—</span>
+        </div>
+
+        <div id="coach-feedback-view" class="coach-body">
+          <div class="coach-card">
+            <h3>Latest Turn Analysis</h3>
+            <div id="latest-feedback-content" class="feedback-empty">
+              Send your first message to receive real-time feedback on tone, clarity, natural phrasing, and roleplay alignment.
+            </div>
+          </div>
+
+          <div class="coach-card">
+            <h3>Communication Metrics</h3>
+            <div class="metrics-grid">
+              <div class="metric-item">
+                <span class="metric-label">Clarity</span>
+                <div class="progress-bar"><div id="metric-clarity" class="progress-fill" style="width: 0%"></div></div>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Tone Fit</span>
+                <div class="progress-bar"><div id="metric-tone" class="progress-fill" style="width: 0%"></div></div>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Engagement</span>
+                <div class="progress-bar"><div id="metric-engagement" class="progress-fill" style="width: 0%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="coach-card">
+            <h3>Quick Save to Phrasebook</h3>
+            <div class="quick-phrase-form">
+              <input id="quick-phrase-input" type="text" placeholder="Phrase or expression..." />
+              <input id="quick-phrase-note" type="text" placeholder="Meaning or context note..." />
+              <button id="btn-save-quick-phrase" class="btn btn-secondary btn-xs">Save Phrase</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="coach-goals-view" class="coach-body hidden">
+          <div class="coach-card">
+            <div class="goals-header-row">
+              <h3>Scenario Objectives</h3>
+              <span id="goals-progress-text" class="muted-text">0 / 0</span>
+            </div>
+            <p class="muted-text small-note">Accomplish these naturally during your roleplay. You can also toggle them manually.</p>
+            <ul id="objectives-list" class="objectives-list"></ul>
+          </div>
+          <div class="coach-card">
+            <h3>Scene Mood & Pacing</h3>
+            <div class="mood-row">
+              <span class="muted-text">Partner Disposition:</span>
+              <strong id="partner-mood-label">Welcoming</strong>
+            </div>
+            <div class="mood-row">
+              <span class="muted-text">Difficulty:</span>
+              <select id="select-difficulty" class="inline-select" aria-label="Roleplay difficulty">
+                <option value="Beginner">Beginner (Supportive)</option>
+                <option value="Intermediate">Intermediate (Realistic)</option>
+                <option value="Advanced">Advanced (Challenging)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <!-- Custom Scenario Builder Modal -->
+    <div id="modal-scenario" class="modal hidden">
+      <div class="modal-header">
+        <h2 id="modal-scenario-title">Create Custom Roleplay Scenario</h2>
+        <button class="icon-btn modal-close" data-close-modal aria-label="Close modal">✕</button>
+      </div>
+      <form id="form-scenario" class="modal-form">
+        <div class="modal-body form-stack">
+          <input type="hidden" id="edit-scenario-id" />
+        <div class="form-row-2">
+          <label>
+            Scenario Title *
+            <input id="sc-title" type="text" required placeholder="e.g., Tokyo Ramen Counter" />
+          </label>
+          <label>
+            Category *
+            <select id="sc-category">
+              <option value="language">Language</option>
+              <option value="career">Career</option>
+              <option value="everyday">Everyday</option>
+              <option value="creative">Creative</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row-3">
+          <label>
+            Avatar Emoji
+            <input id="sc-avatar" type="text" maxlength="4" value="🎭" />
+          </label>
+          <label>
+            Target Language
+            <input id="sc-language" type="text" value="English" placeholder="e.g., French, Spanish, Japanese" />
+          </label>
+          <label>
+            Difficulty
+            <select id="sc-difficulty">
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate" selected>Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row-2">
+          <label>
+            Partner Name *
+            <input id="sc-char-name" type="text" required placeholder="e.g., Kenji Sato" />
+          </label>
+          <label>
+            Partner Role *
+            <input id="sc-char-role" type="text" required placeholder="e.g., Master Chef & Owner" />
+          </label>
+        </div>
+        <label>
+          Your Role *
+          <input id="sc-user-role" type="text" required placeholder="e.g., Hungry traveler ordering dinner" />
+        </label>
+        <label>
+          Setting & Context *
+          <textarea id="sc-setting" rows="2" required placeholder="Describe where the conversation happens and the stakes..."></textarea>
+        </label>
+        <label>
+          Partner Personality & Instructions
+          <textarea id="sc-persona" rows="3" placeholder="Tone, quirks, speaking style, secret constraints, or how they react to the user..."></textarea>
+        </label>
+        <label>
+          Opening Line *
+          <textarea id="sc-opening" rows="2" required placeholder="*wipes down the counter and smiles* Welcome! Take a seat—what can I get started for you?"></textarea>
+        </label>
+        <label>
+          Objectives (one per line)
+          <textarea id="sc-objectives" rows="3" placeholder="Greet appropriately&#10;Ask about menu recommendations&#10;Complete your order politely"></textarea>
+        </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Scenario</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="modal-settings" class="modal hidden">
+      <div class="modal-header">
+        <h2>Engine, Voice & Data Settings</h2>
+        <button class="icon-btn modal-close" data-close-modal aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body form-stack">
+        <div class="settings-section">
+          <h3>AI Conversation Engine</h3>
+          <p class="muted-text small-note">Runs immediately with the built-in offline engine, or connect your own API key (stored locally in your browser only).</p>
+          <label>
+            Provider
+            <select id="setting-provider">
+              <option value="builtin">Built-in Smart Roleplay Engine (Offline, Free)</option>
+              <option value="gemini">Google Gemini API (BYOK)</option>
+              <option value="openai">OpenAI / Compatible API (BYOK)</option>
+              <option value="ollama">Local Ollama (http://localhost:11434)</option>
+            </select>
+          </label>
+          <div id="provider-api-fields" class="form-stack hidden">
+            <label id="wrap-api-key">
+              API Key
+              <input id="setting-api-key" type="password" placeholder="Paste your API key..." />
+            </label>
+            <div class="form-row-2">
+              <label>
+                Model Name
+                <input id="setting-model" type="text" placeholder="e.g., gemini-2.5-flash or gpt-4o-mini" />
+              </label>
+              <label id="wrap-base-url">
+                Base URL
+                <input id="setting-base-url" type="text" placeholder="https://api.openai.com/v1" />
+              </label>
+            </div>
+          </div>
+          <label>
+            Creativity / Temperature (<span id="temp-value">0.7</span>)
+            <input id="setting-temperature" type="range" min="0.1" max="1.2" step="0.1" value="0.7" />
+          </label>
+        </div>
+
+        <div class="settings-section">
+          <h3>Voice & Roleplay Preferences</h3>
+          <label>
+            TTS Voice
+            <select id="setting-voice"></select>
+          </label>
+          <div class="form-row-2">
+            <label>
+              Speech Rate (<span id="rate-value">1.0</span>x)
+              <input id="setting-speech-rate" type="range" min="0.7" max="1.4" step="0.05" value="1.0" />
+            </label>
+            <label class="checkbox-card">
+              <input type="checkbox" id="setting-stage-directions" checked />
+              <span>Include *stage directions* in replies</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Backup & Restore</h3>
+          <div class="btn-row">
+            <button type="button" id="btn-export-backup" class="btn btn-secondary btn-sm">Export All Data (JSON)</button>
+            <label class="btn btn-secondary btn-sm file-btn">
+              Import Backup
+              <input type="file" id="input-import-backup" accept="application/json" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal>Close</button>
+          <button type="button" id="btn-save-settings" class="btn btn-primary">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phrasebook Modal -->
+    <div id="modal-phrasebook" class="modal hidden">
+      <div class="modal-header">
+        <h2>Saved Phrasebook & Vocabulary</h2>
+        <button class="icon-btn modal-close" data-close-modal aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="phrasebook-list" class="phrasebook-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-export-phrases" class="btn btn-secondary btn-sm">Export Markdown</button>
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal>Done</button>
+      </div>
+    </div>
+
+    <!-- Session Debrief Modal -->
+    <div id="modal-debrief" class="modal hidden">
+      <div class="modal-header">
+        <h2>Session Debrief & Performance Report</h2>
+        <button class="icon-btn modal-close" data-close-modal aria-label="Close modal">✕</button>
+      </div>
+      <div id="debrief-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" id="btn-debrief-export" class="btn btn-secondary btn-sm">Download Transcript (.md)</button>
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal>Continue Roleplay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
